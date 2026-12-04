@@ -100,6 +100,12 @@ Firefox uses a stricter permission flow: connect the MIDI device before starting
 Firefox, then approve the site-specific MIDI permission add-on when prompted.
 Firefox for Android does not support Web MIDI.
 
+## Play with AnsaLoop
+
+Open **Virtual Keyboard Keyboard** below the machine in
+[Virtual AnsaLoop](https://unitedcode.github.io/virtual-ansaloop/) and power it on.
+The keyboard sends notes for recording or step entry.
+
 ## Play with Synthphone E
 
 Click **Play with Synthphone** to open both instruments together, or open the
