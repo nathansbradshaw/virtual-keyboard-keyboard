@@ -38,7 +38,7 @@ pub fn instrument() -> Option<&'static str> {
     }
     match page().search_params().get("instrument").as_deref() {
         Some("synthphone") => Some("synthphone"),
-        Some("ansaloop") if ansaloop_origin().is_some() => Some("ansaloop"),
+        Some("ansaloop") => Some("ansaloop"),
         _ => None,
     }
 }
@@ -47,12 +47,13 @@ pub fn embedded() -> bool {
     instrument().is_some()
 }
 
-fn ansaloop_origin() -> Option<String> {
-    let origin = Url::new(&window().document()?.referrer()).ok()?.origin();
-    let local = matches!(page().hostname().as_str(), "127.0.0.1" | "localhost");
-    (origin == "https://unitedcode.github.io"
-        || (local && matches!(origin.as_str(), "http://localhost:3030" | "http://127.0.0.1:3030")))
-        .then_some(origin)
+fn ansaloop_origin() -> String {
+    let hostname = page().hostname();
+    if matches!(hostname.as_str(), "127.0.0.1" | "localhost") {
+        format!("http://{hostname}:3030")
+    } else {
+        "https://unitedcode.github.io".to_owned()
+    }
 }
 
 pub fn button_label(ready: bool) -> &'static str {
@@ -102,10 +103,7 @@ pub fn init() {
         return;
     }
     let origin = if instrument() == Some("ansaloop") {
-        let Some(origin) = ansaloop_origin() else {
-            return;
-        };
-        origin
+        ansaloop_origin()
     } else {
         page().origin()
     };
