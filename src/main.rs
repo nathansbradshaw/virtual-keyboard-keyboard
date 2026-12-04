@@ -4916,7 +4916,7 @@ impl App {
         #[cfg(target_arch = "wasm32")]
         let midi_controls = row![
             action_key(&self.control_assets,
-                if !duet::embedded() { "Play with Synthphone" } else if !duet::selected() { "SYNTHPHONE: OFF" } else if self.duet_ready { "SYNTHPHONE: ON" } else { "SYNTHPHONE: WAIT" },
+                duet::button_label(self.duet_ready),
                 duet::selected(), Some(Message::Synthphone), 170.0),
             web_midi_controls, live_channel_btn, open_btn]
             .spacing(row_gap)
@@ -5829,7 +5829,7 @@ mod url_state {
         // settings that differ from their default, make it into the URL —
         // a stock setup stays a bare, uncluttered URL.
         let mut params: Vec<String> = Vec::new();
-        if crate::duet::embedded() { params.push("instrument=synthphone".to_string()); }
+        if let Some(instrument) = crate::duet::instrument() { params.push(format!("instrument={instrument}")); }
 
         for (i, param) in crate::synth::KNOB_PARAMS.iter().enumerate() {
             let pos = app

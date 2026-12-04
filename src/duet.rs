@@ -31,13 +31,41 @@ fn window() -> Window {
 fn page() -> Url {
     Url::new(&window().location().href().unwrap_or_default()).expect("page URL")
 }
+pub fn instrument() -> Option<&'static str> {
+    let parent = window().parent().ok().flatten()?;
+    if parent == window() {
+        return None;
+    }
+    match page().search_params().get("instrument").as_deref() {
+        Some("synthphone") => Some("synthphone"),
+        Some("ansaloop") => Some("ansaloop"),
+        _ => None,
+    }
+}
+
 pub fn embedded() -> bool {
-    page().search_params().get("instrument").as_deref() == Some("synthphone")
-        && window()
-            .parent()
-            .ok()
-            .flatten()
-            .is_some_and(|parent| parent != window())
+    instrument().is_some()
+}
+
+fn ansaloop_origin() -> String {
+    let hostname = page().hostname();
+    if matches!(hostname.as_str(), "127.0.0.1" | "localhost") {
+        format!("http://{hostname}:3030")
+    } else {
+        "https://unitedcode.github.io".to_owned()
+    }
+}
+
+pub fn button_label(ready: bool) -> &'static str {
+    match (instrument(), selected(), ready) {
+        (Some("ansaloop"), false, _) => "ANSALOOP: OFF",
+        (Some("ansaloop"), true, false) => "ANSALOOP: WAIT",
+        (Some("ansaloop"), true, true) => "ANSALOOP: ON",
+        (Some(_), false, _) => "SYNTHPHONE: OFF",
+        (Some(_), true, false) => "SYNTHPHONE: WAIT",
+        (Some(_), true, true) => "SYNTHPHONE: ON",
+        (None, _, _) => "Play with Synthphone",
+    }
 }
 
 struct Bridge {
@@ -74,7 +102,11 @@ pub fn init() {
     if parent == window() {
         return;
     }
-    let origin = page().origin();
+    let origin = if instrument() == Some("ansaloop") {
+        ansaloop_origin()
+    } else {
+        page().origin()
+    };
     let mut nonce = [0_u8; 16];
     if window()
         .crypto()
